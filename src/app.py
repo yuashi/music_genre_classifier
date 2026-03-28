@@ -116,27 +116,51 @@ st.set_page_config(
 st.title("🎧 Music Genre Classifier")
 st.write("Upload audio or record from microphone")
 
+col1, col2, col3 = st.columns([1, 0.2, 1])
+
 # -------- Upload option --------
-uploaded_file = st.file_uploader("📂 Upload audio", type=["wav", "mp3"])
+with col1:
+    st.subheader("📂 Upload Audio")
+    uploaded_file = st.file_uploader("Upload any audio file here", type=["wav", "mp3"])
 
-if uploaded_file is not None:
-    st.session_state["prediction"] = None  # CLEAR OLD RESULT
+    if uploaded_file is not None:
+        st.session_state["prediction"] = None
 
-    temp_file = tempfile.NamedTemporaryFile(delete=False, suffix=".wav")
-    temp_file.write(uploaded_file.read())
+        temp_file = tempfile.NamedTemporaryFile(delete=False, suffix=".wav")
+        temp_file.write(uploaded_file.read())
 
-    st.audio(temp_file.name)
+        # st.audio(temp_file.name)
 
-    if st.button("Predict Uploaded Audio"):
-        st.session_state["prediction"] = predict(temp_file.name)
+        with st.spinner("Analyzing uploaded audio..."):
+            st.session_state["prediction"] = predict(temp_file.name)
+
+with col2:
+    st.markdown("<h2 style='text-align: center;'>OR</h2>", unsafe_allow_html=True)
 
 # -------- Record option --------
-if st.button("🎤 Record Audio"):
-    audio_file = record_audio()
+with col3:
+    st.subheader("🎤 Record Audio")
+    status = st.empty()
 
-    # st.audio(audio_file)
+    audio_data = st.audio_input("Click the microphone to start/stop")
 
-    st.session_state["prediction"] = predict(audio_file)
+    # When recording is submitted
+    if audio_data is not None:
+        status.info("🎙️ Recording complete. Analyzing...")
+
+        st.session_state["prediction"] = None
+
+        temp_file = tempfile.NamedTemporaryFile(delete=False, suffix=".wav")
+        temp_file.write(audio_data.getbuffer())
+
+        # st.audio(temp_file.name)
+
+        # Predict
+        with st.spinner("Analyzing..."):
+            st.session_state["prediction"] = predict(temp_file.name)
+
+        # Clear status message after prediction
+        status.empty()
 
 # -------- Show result --------
 if st.session_state["prediction"] is not None:
