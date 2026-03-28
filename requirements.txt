@@ -1,0 +1,12 @@
+librosa
+matplotlib
+pandas
+numpy
+soundfile
+sounddevice
+audioread
+tqdm
+tensorflow
+scikit-learn
+seaborn
+streamlit

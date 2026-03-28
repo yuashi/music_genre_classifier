@@ -1,0 +1,7 @@
+dataset/*
+!dataset/.gitkeep
+.venv/
+.vscode/
+__pycache__
+*.pkl
+*.pth
